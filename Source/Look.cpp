@@ -117,13 +117,44 @@ void SurgeLookAndFeel::drawButtonBackground (Graphics& g, Button& b, const Colou
     const float rad = theme->radius;
     auto r = b.getLocalBounds().toFloat().reduced (0.5f);
     const Colour col = Colour::fromString (b.getProperties().getWithDefault ("tint", blue.toString()).toString());
+    const bool on = b.getToggleState();
 
     g.setColour (down ? btnHover.brighter (0.15f) : highlighted ? btnHover : btn);
     g.fillRoundedRectangle (r, rad);
-    g.setColour (col.withAlpha (down ? 0.25f : 0.10f));
+    g.setColour (col.withAlpha (on ? 0.35f : down ? 0.25f : 0.10f));
     g.fillRoundedRectangle (r, rad);
-    g.setColour (cardBorder.brighter (0.15f));
+    g.setColour (on ? col : cardBorder.brighter (0.15f));
     g.drawRoundedRectangle (r, rad, 1.2f);
+}
+
+void SurgeLookAndFeel::drawLinearSlider (Graphics& g, int x, int y, int w, int h, float pos,
+                                         float, float, Slider::SliderStyle, Slider& s)
+{
+    SURGE_LOCALS (*theme);
+    const Colour col = Colour::fromString (s.getProperties().getWithDefault ("tint", blue.toString()).toString());
+    const bool bipolar = (bool) s.getProperties().getWithDefault ("bipolar", false);
+    const float cy = (float) y + (float) h * 0.5f;
+    const float x0 = (float) x + 6.0f, x1 = (float) (x + w) - 6.0f;
+    const float lineW = jmax (3.0f, (float) h * 0.16f);
+    const float zero = bipolar ? 0.5f * (x0 + x1) : x0;
+
+    g.setColour (knobTrack);
+    g.drawLine (x0, cy, x1, cy, lineW);
+    g.setColour (col.withAlpha (0.25f));
+    g.drawLine (zero, cy, pos, cy, lineW * 1.7f);
+    g.setColour (col);
+    g.drawLine (zero, cy, pos, cy, lineW);
+    if (bipolar)
+    {
+        g.setColour (text.withAlpha (0.7f));
+        g.drawLine (zero, cy - lineW * 1.3f, zero, cy + lineW * 1.3f, 1.4f);
+    }
+
+    const float tr = jmax (5.0f, (float) h * 0.28f);
+    g.setColour (knobBody.brighter (s.isMouseOverOrDragging() ? 0.35f : 0.2f));
+    g.fillEllipse (pos - tr, cy - tr, tr * 2.0f, tr * 2.0f);
+    g.setColour (text);
+    g.drawEllipse (pos - tr, cy - tr, tr * 2.0f, tr * 2.0f, 1.6f);
 }
 
 void SurgeLookAndFeel::drawButtonText (Graphics& g, TextButton& b, bool, bool)

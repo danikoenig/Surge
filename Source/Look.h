@@ -11,10 +11,10 @@ inline juce::FontOptions surgeFont (const SurgeColours::Theme& t, float size, bo
     return f;
 }
 
-// Akzentfarben: Rise = blue, Fall = yellow (im Colorblind-Theme Blau und Orange)
-inline juce::Colour surgeAccent (const SurgeColours::Theme& t, bool rise)
+// Akzentfarben: Rise = blue, Fall = yellow, Impact = red (side: 0 Rise, 1 Fall, 2 Impact)
+inline juce::Colour surgeAccent (const SurgeColours::Theme& t, int side)
 {
-    return rise ? t.blue : t.yellow;
+    return side == 0 ? t.blue : side == 1 ? t.yellow : t.red;
 }
 
 // Look & Feel im Dani-Koenig-Design (wie Gain, Knack, One Shooter ...)
@@ -27,6 +27,8 @@ public:
 
     void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos,
                            float startAngle, float endAngle, juce::Slider&) override;
+    void drawLinearSlider (juce::Graphics&, int x, int y, int w, int h, float pos,
+                           float minPos, float maxPos, juce::Slider::SliderStyle, juce::Slider&) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool, bool) override;
     void drawButtonText (juce::Graphics&, juce::TextButton&, bool, bool) override;
     void drawComboBox (juce::Graphics&, int w, int h, bool, int, int, int, int, juce::ComboBox&) override;

@@ -1,0 +1,10 @@
+Done!
+
+Restart your DAW and rescan plugins. Surge is an instrument:
+load it on an instrument track, not on an audio track.
+Logic Pro: Instrument > Dani Koenig > Surge.
+
+---
+
+Fertig! Starte deine DAW neu und lass die Plugins neu scannen.
+Surge ist ein Instrument und gehoert auf eine Instrumentenspur.

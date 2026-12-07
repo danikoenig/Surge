@@ -219,10 +219,18 @@ SurgeEditor::SurgeEditor (SurgeProcessor& p)
     addCombo (filterC, "filter", "FILTER");
     addKnob (res, "res", "RESONANCE", false);
     addKnob (width, "width", "WIDTH", false);
-    addKnob (dj, "dj", "DJ FILTER", true);
+    addKnob (dj, "dj", "COLOR", true);
+    colourLow.setText ("LOW", dontSendNotification);
+    colourHigh.setText ("HI", dontSendNotification);
+    colourLow.setJustificationType (Justification::centredLeft);
+    colourHigh.setJustificationType (Justification::centredRight);
+    colourLow.setInterceptsMouseClicks (false, false);
+    colourHigh.setInterceptsMouseClicks (false, false);
+    addAndMakeVisible (colourLow);
+    addAndMakeVisible (colourHigh);
     addKnob (level, "level", "LEVEL", false);
 
-    // DJ-Filter: links Lowpass, Mitte aus, rechts Highpass
+    // Color (DJ-Filter): links Lowpass, Mitte aus, rechts Highpass
     dj.slider.textFromValueFunction = [] (double v)
     {
         if (std::abs (v) < 0.02) return String ("OFF");
@@ -234,7 +242,7 @@ SurgeEditor::SurgeEditor (SurgeProcessor& p)
         return t.containsIgnoreCase ("lp") ? -std::abs (n) : t.containsIgnoreCase ("hp") ? std::abs (n) : n;
     };
     dj.slider.updateText();
-    dj.slider.setTooltip ("DJ filter: left = lowpass (duller), middle = off, right = highpass (less bass). Baked into the file");
+    dj.slider.setTooltip ("Color: left = lowpass (duller), middle = off, right = highpass (less bass). Baked into the file");
 
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) designW / (double) designH);
@@ -432,7 +440,7 @@ void SurgeEditor::resized()
         curveK[i].slider.setBounds (R (x0 + 196, 294, cw - 196, 26));
     }
 
-    // Globale Reihe: Noise, Filter, Resonance, Width, DJ Filter, Level
+    // Globale Reihe: Noise, Filter, Resonance, Width, Color, Level
     const float kw = (designW - 32.0f) / 6.0f;
     auto cell = [&] (int k) { return 16.0f + (float) k * kw; };
     noiseC.label.setBounds (R (cell (0) + 12, 340, kw - 24, 14));
@@ -450,6 +458,15 @@ void SurgeEditor::resized()
         kn->label.setJustificationType (Justification::centred);
         kn->slider.setBounds (R (cell (k), 354, kw, 90));
         kn->slider.setTextBoxStyle (Slider::TextBoxBelow, false, roundToInt (kw * scale), roundToInt (18.0f * scale));
+        if (kn == &dj)
+        {
+            // LOW / HI neben dem unteren Knob-Rand
+            const float lw = 36.0f, cx = cell (k) + kw * 0.5f;
+            colourLow.setBounds (R (cx - 40.0f - lw, 354 + 50, lw, 14));
+            colourHigh.setBounds (R (cx + 40.0f, 354 + 50, lw, 14));
+            fitLabel (colourLow);
+            fitLabel (colourHigh);
+        }
         ++k;
     }
 }

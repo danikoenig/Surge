@@ -104,6 +104,7 @@ private:
     Combo lengthC[2], noiseC, filterC;
     Knob curveK[2];
     Knob res, width, dj, level;
+    juce::Label colourLow, colourHigh;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SurgeEditor)
 };

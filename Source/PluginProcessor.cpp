@@ -44,7 +44,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SurgeProcessor::createLayout
     addChoice ("filter", "Filter", StringArray { "Lowpass", "Bandpass", "Highpass" }, 0);
     addFloat ("res", "Resonance", NormalisableRange<float> (0.0f, 1.0f), 0.3f);
     addFloat ("width", "Width", NormalisableRange<float> (0.0f, 1.0f), 1.0f);
-    addFloat ("dj", "DJ Filter", NormalisableRange<float> (-1.0f, 1.0f), 0.0f);
+    addFloat ("dj", "Color", NormalisableRange<float> (-1.0f, 1.0f), 0.0f);
     addFloat ("level", "Level", NormalisableRange<float> (-24.0f, 0.0f, 0.1f), -1.0f);
     addChoice ("theme", "Theme", SurgeColours::themeNames(), 0);
 

@@ -4,7 +4,7 @@
 #include "PluginProcessor.h"
 #include "Look.h"
 
-// Feld mit Filter- bzw. Pitch-Verlauf und Lautstaerkeverlauf (Rise, Fall oder Impact).
+// Feld mit Filterverlauf (Cutoff ueber die Laenge) und Lautstaerkeverlauf.
 // Die zwei Punkte links und rechts lassen sich senkrecht ziehen.
 class SweepField : public juce::Component,
                    private juce::Timer
@@ -20,12 +20,7 @@ public:
 
 private:
     void timerCallback() override { repaint(); }
-    float scale() const noexcept { return (float) getWidth() / 298.0f; }
-    bool isImpact() const noexcept { return side == SurgeProcessor::sideImpact; }
-    bool impactReversed() const;
-    bool impactIsCrash() const;
-    juce::String idForLeft() const;
-    juce::String idForRight() const;
+    float scale() const noexcept { return (float) getWidth() / 376.0f; }
     juce::Rectangle<float> plotArea() const;
     float hzToY (float hz) const;
     float yToHz (float y) const;
@@ -37,7 +32,6 @@ private:
     const SurgeColours::Theme* th = &SurgeColours::themeFor (0);
     juce::String prefix;
     juce::String activeId;
-    float loHz = 20.0f, hiHz = 20000.0f;
 };
 
 // Ziehbare Flaeche: beim Ziehen wird der aktuelle Sweep als WAV exportiert und an den Host uebergeben.
@@ -87,14 +81,14 @@ private:
     };
 
     void timerCallback() override;
-    void addKnob (Knob& k, const juce::String& paramId, const juce::String& text);
+    void addKnob (Knob& k, const juce::String& paramId, const juce::String& text, bool bipolar);
     void addCurve (Knob& k, const juce::String& paramId, const juce::String& text);
     void addCombo (Combo& c, const juce::String& paramId, const juce::String& text);
     void applyTheme (int index);
     void showThemeMenu();
     juce::Rectangle<int> R (float x, float y, float w, float h) const;
 
-    static constexpr float designW = 960.0f, designH = 540.0f;   // 16:9
+    static constexpr float designW = 800.0f, designH = 450.0f;   // 16:9
     float frameWidth() const noexcept { return 4.0f * scale; }
 
     SurgeProcessor& proc;
@@ -103,15 +97,13 @@ private:
     const SurgeColours::Theme* th = &SurgeColours::themeFor (0);
     float scale = 1.0f;
 
-    SweepField riseField, fallField, impactField;
-    DragExportButton riseDrag, fallDrag, impactDrag;
-    juce::TextButton risePlay { "PLAY RISE" }, fallPlay { "PLAY FALL" }, impactPlay { "PLAY IMPACT" };
-    juce::TextButton reverseBtn { "REVERSE" };
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> reverseAtt;
+    SweepField riseField, fallField;
+    DragExportButton riseDrag, fallDrag;
+    juce::TextButton risePlay { "PLAY RISE" }, fallPlay { "PLAY FALL" };
 
-    Combo lengthC[3], tailC[3], typeC, noiseC, filterC;
-    Knob curveK[3];
-    Knob res, width, reverb, level;
+    Combo lengthC[2], noiseC, filterC;
+    Knob curveK[2];
+    Knob res, width, dj, level;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SurgeEditor)
 };

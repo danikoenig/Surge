@@ -11,10 +11,10 @@ inline juce::FontOptions surgeFont (const SurgeColours::Theme& t, float size, bo
     return f;
 }
 
-// Akzentfarben: Rise = blue, Fall = yellow, Impact = red (side: 0 Rise, 1 Fall, 2 Impact)
+// Akzentfarben: Rise = blue, Fall = yellow (side: 0 Rise, 1 Fall; im Colorblind-Theme Blau und Orange)
 inline juce::Colour surgeAccent (const SurgeColours::Theme& t, int side)
 {
-    return side == 0 ? t.blue : side == 1 ? t.yellow : t.red;
+    return side == 0 ? t.blue : t.yellow;
 }
 
 // Look & Feel im Dani-Koenig-Design (wie Gain, Knack, One Shooter ...)

@@ -12,8 +12,7 @@ class SurgeProcessor : public juce::AudioProcessor,
 public:
     static constexpr int sideRise = 0;
     static constexpr int sideFall = 1;
-    static constexpr int sideImpact = 2;
-    static constexpr int numSides = 3;
+    static constexpr int numSides = 2;
 
     SurgeProcessor();
     ~SurgeProcessor() override;
@@ -42,10 +41,10 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
-    static const char* prefixFor (int side);   // "r_", "f_", "i_"
+    static const char* prefixFor (int side);   // "r_", "f_"
     juce::AudioProcessorValueTreeState apvts;
 
-    // Vorhoeren aus der Oberflaeche (side: sideRise / sideFall / sideImpact)
+    // Vorhoeren aus der Oberflaeche (side: sideRise / sideFall)
     void triggerPreview (int side) { pendingTrigger.store (side); }
     // 0..1 waehrend der Wiedergabe, sonst -1
     float getProgress (int side) const { return progress[(size_t) side].load(); }
@@ -67,10 +66,10 @@ private:
         surge::SweepSettings settings;
     };
     std::array<Slot, numSides> slots;
-    std::array<std::shared_ptr<const juce::AudioBuffer<float>>, 48> graveyard;
+    std::array<std::shared_ptr<const juce::AudioBuffer<float>>, 32> graveyard;
     size_t graveIndex = 0;
     std::array<surge::SweepSettings, numSides> lastRendered;
-    std::array<bool, numSides> hasRendered { false, false, false };
+    std::array<bool, numSides> hasRendered { false, false };
 
     std::atomic<double> sampleRate { 0.0 };
     std::atomic<double> hostBpm { 120.0 };

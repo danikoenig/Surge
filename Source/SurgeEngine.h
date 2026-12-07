@@ -5,29 +5,25 @@
 
 namespace surge
 {
-enum class Kind { rise = 0, fall, impact };
+enum class Kind { rise = 0, fall };
 enum class NoiseType { white = 0, pink, brown };
 enum class FilterType { lowpass = 0, bandpass, highpass };
-enum class ImpactType { boom = 0, hit, crash };
 
 struct SweepSettings
 {
     Kind kind = Kind::rise;
     double sampleRate = 48000.0;
     double bpm = 120.0;
-    double beats = 4.0;         // Laenge in Beats (Viertel), ohne Tail
-    double tailBeats = 0.0;     // Hall-Tail hinter dem Ende, wird an die Laenge angehaengt
+    double beats = 4.0;         // Laenge in Beats (Viertel)
     NoiseType noise = NoiseType::white;
     FilterType filter = FilterType::lowpass;
-    float cutStartHz = 200.0f;  // Rise/Fall: Cutoff am Anfang, Impact: Tonhoehe am Anfang
-    float cutEndHz = 12000.0f;  // Rise/Fall: Cutoff am Ende, Impact: Tonhoehe am Ende
-    float resonance = 0.3f;     // 0..1
-    float curve = 0.0f;         // -1..1 (Impact: Geschwindigkeit des Pitch-Drops)
+    float cutStartHz = 200.0f;
+    float cutEndHz = 12000.0f;
+    float resonance = 0.3f;     // 0..1, gilt fuer Sweep-Filter und DJ-Filter
+    float curve = 0.0f;         // -1..1
     float width = 1.0f;         // 0..1
-    float reverbMix = 0.0f;     // 0..1
+    float djFilter = 0.0f;      // -1..1: links Lowpass (dumpfer), Mitte aus, rechts Highpass (weniger Bass)
     float levelDb = -1.0f;      // Spitzenpegel nach Normalisierung
-    ImpactType impactType = ImpactType::boom;
-    bool reverse = false;       // Impact rueckwaerts: endet auf dem Schlag
     int seed = 1;
 
     bool isRise() const noexcept { return kind == Kind::rise; }
@@ -35,10 +31,9 @@ struct SweepSettings
     bool operator== (const SweepSettings& o) const noexcept
     {
         return kind == o.kind && sampleRate == o.sampleRate && bpm == o.bpm && beats == o.beats
-            && tailBeats == o.tailBeats && noise == o.noise && filter == o.filter
-            && cutStartHz == o.cutStartHz && cutEndHz == o.cutEndHz && resonance == o.resonance
-            && curve == o.curve && width == o.width && reverbMix == o.reverbMix && levelDb == o.levelDb
-            && impactType == o.impactType && reverse == o.reverse && seed == o.seed;
+            && noise == o.noise && filter == o.filter && cutStartHz == o.cutStartHz
+            && cutEndHz == o.cutEndHz && resonance == o.resonance && curve == o.curve
+            && width == o.width && djFilter == o.djFilter && levelDb == o.levelDb && seed == o.seed;
     }
     bool operator!= (const SweepSettings& o) const noexcept { return ! (*this == o); }
 };
@@ -130,11 +125,6 @@ inline int mainSamples (const SweepSettings& s) noexcept
     return juce::jmax (64, (int) std::lround (beatsToSamples (s.beats, s.bpm, s.sampleRate)));
 }
 
-inline int tailSamples (const SweepSettings& s) noexcept
-{
-    return s.tailBeats > 0.0 ? (int) std::lround (beatsToSamples (s.tailBeats, s.bpm, s.sampleRate)) : 0;
-}
-
 namespace detail
 {
 inline void applyWidth (juce::AudioBuffer<float>& buf, float width)
@@ -151,21 +141,24 @@ inline void applyWidth (juce::AudioBuffer<float>& buf, float width)
     }
 }
 
-inline void applyReverb (juce::AudioBuffer<float>& buf, double sr, float mix, int numSamples)
+// DJ-Filter: negativ = Lowpass (bis ca. 80 Hz), positiv = Highpass (bis ca. 8 kHz), um die Mitte aus.
+inline void applyDjFilter (juce::AudioBuffer<float>& buf, double sr, float amount, float resonance)
 {
-    if (mix <= 0.001f)
+    if (std::abs (amount) < 0.02f)
         return;
-    juce::Reverb reverb;
-    reverb.setSampleRate (sr);
-    juce::Reverb::Parameters rp;
-    rp.roomSize = 0.85f;
-    rp.damping = 0.4f;
-    rp.width = 1.0f;
-    rp.freezeMode = 0.0f;
-    rp.wetLevel = 0.5f * mix;
-    rp.dryLevel = 1.0f - 0.5f * mix;
-    reverb.setParameters (rp);
-    reverb.processStereo (buf.getWritePointer (0), buf.getWritePointer (1), numSamples);
+    const bool lowpass = amount < 0.0f;
+    const float a = juce::jlimit (0.0f, 1.0f, std::abs (amount));
+    const float fc = lowpass ? 20000.0f * std::pow (80.0f / 20000.0f, a)
+                             : 20.0f * std::pow (8000.0f / 20.0f, a);
+    const auto type = lowpass ? FilterType::lowpass : FilterType::highpass;
+    for (int c = 0; c < 2; ++c)
+    {
+        Svf f;
+        f.set (sr, fc, resonance, type);
+        auto* d = buf.getWritePointer (c);
+        for (int i = 0; i < buf.getNumSamples(); ++i)
+            d[i] = f.process (d[i]);
+    }
 }
 
 inline void fadeIn (juce::AudioBuffer<float>& buf, int len)
@@ -192,20 +185,13 @@ inline void normalise (juce::AudioBuffer<float>& buf, float levelDb)
         buf.applyGain (juce::Decibels::decibelsToGain (juce::jmin (0.0f, levelDb)) / peak);
 }
 
-inline void reverseBuffer (juce::AudioBuffer<float>& buf, int numSamples)
-{
-    for (int c = 0; c < 2; ++c)
-        std::reverse (buf.getWritePointer (c), buf.getWritePointer (c) + numSamples);
-}
 } // namespace detail
 
-// Riser / Downlifter: Rauschen durch einen Filter-Sweep mit Lautstaerkeverlauf.
-inline juce::AudioBuffer<float> renderSweep (const SweepSettings& s)
+// Riser / Downlifter: Rauschen durch einen Filter-Sweep mit Lautstaerkeverlauf, danach DJ-Filter.
+inline juce::AudioBuffer<float> render (const SweepSettings& s)
 {
     const int n = mainSamples (s);
-    const int tail = tailSamples (s);
-    const int total = n + tail;
-    juce::AudioBuffer<float> buf (2, total);
+    juce::AudioBuffer<float> buf (2, n);
     buf.clear();
 
     NoiseSource noiseL (s.noise, s.seed * 2 + 1), noiseR (s.noise, s.seed * 2 + 2);
@@ -239,111 +225,14 @@ inline juce::AudioBuffer<float> renderSweep (const SweepSettings& s)
     }
 
     detail::applyWidth (buf, s.width);
-    // ein Tail braucht Hall: mindestens 20 Prozent, damit er hoerbar ist
-    detail::applyReverb (buf, s.sampleRate, tail > 0 ? juce::jmax (s.reverbMix, 0.2f) : s.reverbMix, total);
+    detail::applyDjFilter (buf, s.sampleRate, s.djFilter, s.resonance);
 
     detail::fadeIn (buf, 32);
-    // Der Riser endet bewusst hart auf der Zielposition. Downlifter und Tails blenden am Ende kurz aus.
-    if (! rise || tail > 0)
+    // Der Riser endet bewusst hart auf der Zielposition, der Downlifter blendet am Ende kurz aus.
+    if (! rise)
         detail::fadeOut (buf, 64);
 
     detail::normalise (buf, s.levelDb);
     return buf;
-}
-
-// Impact: Boom (Sinus-Drop + Noise-Burst), Hit (kurzer Schlag), Crash (gefilterter Noise-Burst).
-inline juce::AudioBuffer<float> renderImpact (const SweepSettings& s)
-{
-    const int n = mainSamples (s);
-    const int tail = s.reverse ? 0 : tailSamples (s);
-    const int total = n + tail;
-    juce::AudioBuffer<float> buf (2, total);
-    buf.clear();
-
-    const double sr = s.sampleRate;
-    const float tauGlide = 0.05f * std::pow (4.0f, juce::jlimit (-1.0f, 1.0f, s.curve));   // Sekunden
-    const float startHz = juce::jlimit (20.0f, 500.0f, s.cutStartHz);
-    const float endHz = juce::jlimit (20.0f, 500.0f, s.cutEndHz);
-
-    float decayRate = 5.0f;
-    switch (s.impactType)
-    {
-        case ImpactType::boom:  decayRate = 5.0f;  break;
-        case ImpactType::hit:   decayRate = 10.0f; break;
-        case ImpactType::crash: decayRate = 4.0f;  break;
-    }
-
-    NoiseSource burstL (NoiseType::white, s.seed * 2 + 11), burstR (NoiseType::white, s.seed * 2 + 12);
-    NoiseSource crashL (s.noise, s.seed * 2 + 21), crashR (s.noise, s.seed * 2 + 22);
-    Svf shapeL, shapeR;
-    if (s.impactType == ImpactType::boom)
-    {
-        shapeL.set (sr, 3500.0f, 0.0f, FilterType::lowpass);
-        shapeR.set (sr, 3500.0f, 0.0f, FilterType::lowpass);
-    }
-    else if (s.impactType == ImpactType::hit)
-    {
-        shapeL.set (sr, 400.0f, 0.0f, FilterType::highpass);
-        shapeR.set (sr, 400.0f, 0.0f, FilterType::highpass);
-    }
-
-    auto* L = buf.getWritePointer (0);
-    auto* R = buf.getWritePointer (1);
-    double phase = 0.0;
-    const double twoPi = juce::MathConstants<double>::twoPi;
-
-    for (int i = 0; i < n; ++i)
-    {
-        const double t = (double) i / sr;
-        const float tn = (float) i / (float) (n - 1);
-        const float env = std::exp (-decayRate * tn);
-
-        if (s.impactType == ImpactType::crash)
-        {
-            if (i % 8 == 0)
-            {
-                const float fc = 3000.0f + 9000.0f * std::exp (-(float) t / 0.15f);
-                shapeL.set (sr, fc, 0.0f, FilterType::highpass);
-                shapeR.set (sr, fc, 0.0f, FilterType::highpass);
-            }
-            L[i] = shapeL.process (crashL.next()) * env;
-            R[i] = shapeR.process (crashR.next()) * env;
-            continue;
-        }
-
-        const float f = endHz + (startHz - endHz) * std::exp (-(float) t / tauGlide);
-        phase += twoPi * (double) f / sr;
-        if (phase > twoPi) phase -= twoPi;
-        const float body = std::tanh (1.6f * (float) std::sin (phase) * env) * 0.9f;
-
-        const bool boom = s.impactType == ImpactType::boom;
-        const float burstEnv = std::exp (-(float) t / (boom ? 0.03f : 0.06f)) * (boom ? 0.35f : 0.8f);
-        L[i] = body + shapeL.process (burstL.next()) * burstEnv;
-        R[i] = body + shapeR.process (burstR.next()) * burstEnv;
-    }
-
-    detail::applyWidth (buf, s.width);
-    // Reverse: der Hall liegt innerhalb der Laenge und wird mit umgedreht (Reverse-Reverb-Swell)
-    detail::applyReverb (buf, s.sampleRate, tail > 0 ? juce::jmax (s.reverbMix, 0.2f) : s.reverbMix, total);
-
-    if (s.reverse)
-    {
-        detail::reverseBuffer (buf, n);
-        detail::fadeIn (buf, 32);
-    }
-    else
-    {
-        detail::fadeIn (buf, 8);
-        detail::fadeOut (buf, 64);
-    }
-
-    detail::normalise (buf, s.levelDb);
-    return buf;
-}
-
-// Dieselbe Funktion wird fuer Vorhoeren und Export benutzt.
-inline juce::AudioBuffer<float> render (const SweepSettings& s)
-{
-    return s.kind == Kind::impact ? renderImpact (s) : renderSweep (s);
 }
 } // namespace surge

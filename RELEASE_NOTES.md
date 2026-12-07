@@ -1,5 +1,12 @@
 Free riser and downlifter generator for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
+### v1.0.2
+- **Back to Rise and Fall:** Impact, Tail and Reverb are gone again. If you want a tail, put a reverb behind Surge
+- **DJ filter:** the REVERB knob is replaced by a DJ FILTER. Middle = off, left = lowpass (duller), right = highpass (less bass). It is baked into the file you drag out, and RESONANCE works on it too
+- **Kept:** LENGTH per field, the CURVE sliders, noise type, filter type, resonance and width
+- **Window:** back to 800 x 450 (16:9, resizable)
+- **MIDI:** keys below C3 play RISE, from C3 up play FALL
+
 ### v1.0.1
 - **Impact:** a third field for impacts. **Boom** (sine drop with a short noise hit, the classic downbeat impact), **Hit** (a short, hard stinger) and **Crash** (filtered noise burst). The two dots set the pitch at the start and the end of the drop, GLIDE sets how fast it falls. **Reverse** plays it backwards so it ends on the hit
 - **Tail:** every field has a TAIL (off, 1/2, 1, 2 or 4 beats). The reverb rings out behind the end of the sample and is baked into the WAV. The tail needs reverb, so it switches the reverb to at least 20 percent

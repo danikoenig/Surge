@@ -28,14 +28,13 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Surge.vst3" ~/Libr
 HOW TO USE (SHORT)
 - Surge is an instrument. Put it on an instrument track (Bitwig: a track that
   takes MIDI and audio is fine).
-- Three fields: RISE (quiet to loud), FALL (loud to quiet) and IMPACT.
-  Drag the two dots up or down to set the filter cutoff (Rise, Fall) or the pitch (Impact)
-  at the start and at the end. Double-click a dot to reset it. CURVE bends the shape.
-- IMPACT: Boom (sine drop), Hit (short stinger) or Crash (noise burst). GLIDE sets how fast the
-  pitch falls. REVERSE plays it backwards so it ends on the hit.
-- LENGTH: in the tempo and time signature of your project. TAIL: the reverb rings out behind the end
-  and is baked into the file (it needs reverb, so it sets the reverb to at least 20 percent).
-- Play: the PLAY buttons, or MIDI keys. Keys below C3 play RISE, C3 to B3 play FALL, from C4 up play IMPACT.
+- Left field RISE (quiet to loud), right field FALL (loud to quiet).
+  Drag the two dots up or down to set the filter cutoff at the start and at the end.
+  Double-click a dot to reset it. The CURVE slider bends the shape.
+- LENGTH: 1/4 bar to 8 bars, in the tempo and time signature of your project.
+- DJ FILTER: middle = off, left = lowpass (duller), right = highpass (less bass).
+  RESONANCE works on it too. It is baked into the file.
+- Play: the PLAY buttons, or MIDI keys. Keys below C3 play RISE, keys from C3 up play FALL.
   The pitch does not matter.
 - DRAG TO ARRANGEMENT: drag the bar below a field onto an audio track in the
   arrangement. The sample is saved as a 24-bit WAV in Music/Surge.
@@ -45,11 +44,10 @@ HOW TO USE (SHORT)
 
 DEUTSCH (kurz)
 - Surge ist ein Instrument und gehoert auf eine Instrumentenspur.
-- RISE (leise nach laut), FALL (laut nach leise) und IMPACT. Die zwei Punkte ziehen den Filter
-  (Rise, Fall) bzw. die Tonhoehe (Impact) am Anfang und am Ende. Doppelklick setzt zurueck.
-- IMPACT: Boom, Hit oder Crash. REVERSE spielt rueckwaerts und endet auf dem Schlag.
-  TAIL haengt den Hall-Tail ans File an (setzt den Reverb auf mindestens 20 Prozent).
-- Spielen: PLAY-Knoepfe oder MIDI-Tasten. Unter C3 RISE, C3 bis B3 FALL, ab C4 IMPACT.
+- Links RISE (leise nach laut), rechts FALL (laut nach leise). Die zwei Punkte ziehen den Filter
+  am Anfang und am Ende. Doppelklick setzt zurueck. CURVE biegt den Verlauf.
+- DJ FILTER: Mitte = aus, links dumpfer (Lowpass), rechts weniger Bass (Highpass). Wird ins File gerechnet.
+- Spielen: PLAY-Knoepfe oder MIDI-Tasten. Unter C3 RISE, ab C3 FALL.
 - DRAG TO ARRANGEMENT: Leiste unter dem Feld auf eine Audiospur ziehen.
   Das WAV liegt in Musik/Surge.
 - Klick auf die Kopfzeile waehlt das Theme.

@@ -1,7 +1,8 @@
 Free riser and downlifter generator for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
-### v1.0.3
-- **COLOR:** the DJ FILTER knob is now called COLOR, with LOW on the left (duller) and HI on the right (less bass). Middle = off, still baked into the file
+### v1.0.4
+- **COLOR:** the DJ FILTER knob is now called COLOR (middle = off, left duller, right less bass, baked into the file)
+- **Order:** WIDTH, COLOR, RESONANCE, then LEVEL last
 
 ### v1.0.2
 - **Back to Rise and Fall:** Impact, Tail and Reverb are gone again. If you want a tail, put a reverb behind Surge

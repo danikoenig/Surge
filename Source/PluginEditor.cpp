@@ -220,14 +220,6 @@ SurgeEditor::SurgeEditor (SurgeProcessor& p)
     addKnob (res, "res", "RESONANCE", false);
     addKnob (width, "width", "WIDTH", false);
     addKnob (dj, "dj", "COLOR", true);
-    colourLow.setText ("LOW", dontSendNotification);
-    colourHigh.setText ("HI", dontSendNotification);
-    colourLow.setJustificationType (Justification::centredLeft);
-    colourHigh.setJustificationType (Justification::centredRight);
-    colourLow.setInterceptsMouseClicks (false, false);
-    colourHigh.setInterceptsMouseClicks (false, false);
-    addAndMakeVisible (colourLow);
-    addAndMakeVisible (colourHigh);
     addKnob (level, "level", "LEVEL", false);
 
     // Color (DJ-Filter): links Lowpass, Mitte aus, rechts Highpass
@@ -440,7 +432,7 @@ void SurgeEditor::resized()
         curveK[i].slider.setBounds (R (x0 + 196, 294, cw - 196, 26));
     }
 
-    // Globale Reihe: Noise, Filter, Resonance, Width, Color, Level
+    // Globale Reihe: Noise, Filter, Width, Color, Resonance, Level
     const float kw = (designW - 32.0f) / 6.0f;
     auto cell = [&] (int k) { return 16.0f + (float) k * kw; };
     noiseC.label.setBounds (R (cell (0) + 12, 340, kw - 24, 14));
@@ -451,22 +443,13 @@ void SurgeEditor::resized()
     fitLabel (filterC.label);
 
     int k = 2;
-    for (auto* kn : { &res, &width, &dj, &level })
+    for (auto* kn : { &width, &dj, &res, &level })
     {
         kn->label.setBounds (R (cell (k), 340, kw, 14));
         fitLabel (kn->label);
         kn->label.setJustificationType (Justification::centred);
         kn->slider.setBounds (R (cell (k), 354, kw, 90));
         kn->slider.setTextBoxStyle (Slider::TextBoxBelow, false, roundToInt (kw * scale), roundToInt (18.0f * scale));
-        if (kn == &dj)
-        {
-            // LOW / HI neben dem unteren Knob-Rand
-            const float lw = 36.0f, cx = cell (k) + kw * 0.5f;
-            colourLow.setBounds (R (cx - 40.0f - lw, 354 + 50, lw, 14));
-            colourHigh.setBounds (R (cx + 40.0f, 354 + 50, lw, 14));
-            fitLabel (colourLow);
-            fitLabel (colourHigh);
-        }
         ++k;
     }
 }

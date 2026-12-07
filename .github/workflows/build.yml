@@ -54,6 +54,8 @@ jobs:
           cp -R "$ART/AU/Surge.component" "pkg/Surge/"
           cp -R "$ART/CLAP/Surge.clap" "pkg/Surge/"
           cp INSTALL.txt "pkg/Surge/INSTALL.txt"
+          cp docs/Surge-Manual-EN.pdf docs/Surge-Manual-DE.pdf "pkg/Surge/"
+          cp docs/Surge-Manual-EN.pdf docs/Surge-Manual-DE.pdf dist/
           ditto -c -k --keepParent "pkg/Surge" "dist/Surge-VST3-macOS-arm64.zip"
           ditto -c -k --keepParent "$ART/Standalone/Surge.app" "dist/Surge-Standalone-macOS-arm64.zip"
 
@@ -110,6 +112,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*.pkg
+            dist/*.pdf
 
       - name: Release (bei Tag v* oder Commit mit [release])
         if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]'))
@@ -123,6 +126,7 @@ jobs:
           files: |
             dist/*.zip
             dist/*.pkg
+            dist/*.pdf
 
       - name: Remove older releases (only the newest stays)
         if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]'))

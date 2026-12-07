@@ -1,5 +1,9 @@
 Free riser and downlifter generator for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
+### v1.0.5
+- **Manuals:** PDF manuals in English and German are part of the release
+- **Display:** WIDTH and RESONANCE show percent, LEVEL shows dB
+
 ### v1.0.4
 - **COLOR:** the DJ FILTER knob is now called COLOR (middle = off, left duller, right less bass, baked into the file)
 - **Order:** WIDTH, COLOR, RESONANCE, then LEVEL last

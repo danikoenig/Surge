@@ -222,6 +222,17 @@ SurgeEditor::SurgeEditor (SurgeProcessor& p)
     addKnob (dj, "dj", "COLOR", true);
     addKnob (level, "level", "LEVEL", false);
 
+    // Anzeige der Werte: Prozent bzw. dB
+    for (auto* k : { &res, &width })
+    {
+        k->slider.textFromValueFunction = [] (double v) { return String (roundToInt (v * 100.0)) + " %"; };
+        k->slider.valueFromTextFunction = [] (const String& t) { return t.getDoubleValue() / 100.0; };
+        k->slider.updateText();
+    }
+    level.slider.textFromValueFunction = [] (double v) { return String (v, 1) + " dB"; };
+    level.slider.valueFromTextFunction = [] (const String& t) { return t.getDoubleValue(); };
+    level.slider.updateText();
+
     // Color (DJ-Filter): links Lowpass, Mitte aus, rechts Highpass
     dj.slider.textFromValueFunction = [] (double v)
     {

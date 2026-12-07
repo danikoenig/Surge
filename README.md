@@ -26,3 +26,7 @@ Formate: VST3, AU, CLAP, Standalone. GitHub Actions baut bei jedem Push und legt
 
 - Eigene Samples als Quelle
 - Tonale Riser (Saw/Pitch)
+
+## Manual
+
+PDF manuals (English and German) are in `docs/` and attached to every release. They are built with `python3 tools/manual/make_manual.py <version> tools/manual/screenshot.jpg docs`.

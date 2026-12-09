@@ -8,11 +8,8 @@ REQUIREMENTS
 
 WAY A - INSTALLER
 1. Download "Surge-Installer.pkg" and double-click it.
-2. macOS says it cannot be opened. That is normal (the plugin is free and not
-   sold through Apple). Click "Done", do NOT click "Move to Trash".
-3. Apple logo > System Settings > Privacy & Security > scroll to "Security" >
-   "Open Anyway", enter your Mac password.
-4. Continue and Install. Restart your DAW and rescan plugins.
+2. The installer opens. If macOS asks whether you want to open it, click "Open".
+3. Continue and Install. Restart your DAW and rescan plugins.
 
 WAY B - BY HAND (Terminal)
 1. Unzip "Surge-VST3-macOS-arm64.zip" in your Downloads folder.
